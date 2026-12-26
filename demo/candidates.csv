@@ -1,0 +1,9 @@
+candidate_id,role,city,experience,expected_salary,available
+C-001,Accounts Executive,Ludhiana,3,24000,true
+C-002,Accounts Executive,Ludhiana,1,22000,true
+C-003,Accounts Executive,Jalandhar,4,25000,false
+C-004,Accounts Assistant,Ludhiana,2,18000,true
+C-005,Showroom Sales,Ludhiana,2,16000,true
+C-006,Quality Engineer,Jalandhar,3,28000,true
+C-007,Data Entry Operator,Ludhiana,1,15000,true
+C-008,Accounts Executive,Ludhiana,5,30000,false

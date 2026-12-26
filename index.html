@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="A local-first, open-source recruitment matching dashboard using pseudonymous candidate profiles.">
+  <title>JobPlacement Open Edition</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="matcher.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">JP</div><div><strong>JobPlacement</strong><span>Open Edition</span></div></div>
+    <div class="local"><span class="dot"></span> Local processing only</div>
+  </header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">RECRUITMENT WORKSPACE</p><h1>Find the right match.</h1><p>Review jobs and pseudonymous candidates, then shortlist the profiles that fit.</p></div><button class="secondary" id="reset">Reset demo</button></section>
+    <div class="notice"><strong id="data-label">Demo data loaded</strong><span>Candidate IDs are fictional. No names, phone numbers or external data connections.</span></div>
+    <section class="metrics" aria-label="Workspace summary">
+      <article><span>Open jobs</span><strong id="job-count">0</strong></article>
+      <article><span>Candidate profiles</span><strong id="candidate-count">0</strong></article>
+      <article><span>Matching profiles</span><strong id="match-count">0</strong></article>
+      <article><span>Shortlisted</span><strong id="selected-count">0</strong></article>
+    </section>
+    <section class="panel import-panel" aria-label="Data management">
+      <div><h2>Data</h2><p>Use demo records or import CSV files containing only approved, non-identifying fields.</p></div>
+      <label class="secondary file-button">Import jobs CSV<input type="file" accept=".csv,text/csv" id="job-file"></label>
+      <label class="secondary file-button">Import candidates CSV<input type="file" accept=".csv,text/csv" id="candidate-file"></label>
+      <a class="secondary" href="demo/index.html" id="template-link">CSV examples</a>
+    </section>
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+    <section class="workspace">
+      <aside class="panel jobs-panel">
+        <div class="panel-heading"><h2>Job openings</h2><span id="jobs-label"></span></div>
+        <label class="sr-only" for="search-jobs">Search jobs</label><input id="search-jobs" type="search" placeholder="Search role or city">
+        <div id="jobs-list" class="job-list"></div>
+      </aside>
+      <section class="panel candidates-panel" aria-labelledby="results-heading">
+        <div class="panel-heading results-heading"><div><h2 id="results-heading">Candidate matches</h2><p id="selected-job-description"></p></div><button id="export" class="primary" disabled>Export shortlist</button></div>
+        <div class="toolbar"><label>Minimum match <select id="threshold"><option value="0">All scores</option><option value="50">50% and above</option><option value="75">75% and above</option><option value="90">90% and above</option></select></label><label class="checklabel"><input id="available-only" type="checkbox"> Available now only</label></div>
+        <div class="table-wrap"><table><thead><tr><th>Select</th><th>Candidate ID / role</th><th>City</th><th>Experience</th><th>Expected / month</th><th>Match</th></tr></thead><tbody id="results"></tbody></table></div>
+        <p id="empty-message" class="empty" hidden>No candidates match these filters.</p>
+        <div class="footnote"><strong>How matching works:</strong> role 40%, city 25%, experience 20%, salary 15%. Results support human review, not automated hiring decisions.</div>
+      </section>
+    </section>
+    <footer>JobPlacement Open Edition · MIT · No tracking, no external requests, no personal identifiers required.</footer>
+  </main>
+</body>
+</html>

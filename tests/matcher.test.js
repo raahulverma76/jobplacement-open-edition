@@ -1,0 +1,26 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const M=require('../matcher.js');
+const sample=(name)=>fs.readFileSync(path.join(__dirname,'..','demo',name),'utf8');
+const jobs=M.importCSV(sample('jobs.csv'),'jobs');
+const candidates=M.importCSV(sample('candidates.csv'),'candidates');
+
+test('fictional job and candidate examples validate',()=>{assert.equal(jobs.length,4);assert.equal(candidates.length,8);assert.equal(candidates[0].available,true);});
+test('exact role, location, experience and salary score 100',()=>assert.equal(M.score(jobs[0],candidates[0]).score,100));
+test('experience mismatch loses 20 points',()=>assert.equal(M.score(jobs[0],candidates[1]).score,80));
+test('different location loses 25 points',()=>assert.equal(M.score(jobs[0],candidates[2]).score,75));
+test('partial role match gets proportionate role points',()=>assert.equal(M.score(jobs[0],candidates[3]).parts.role,20));
+test('salary above maximum loses 15 points',()=>assert.equal(M.score(jobs[0],candidates[7]).score,85));
+test('rank sorts strongest first and filters current availability',()=>{const ranked=M.rank(jobs[0],candidates,{minimum:75,availableOnly:true});assert.equal(ranked[0].candidate.candidate_id,'C-001');assert.ok(ranked.every(r=>r.candidate.available&&r.score>=75));});
+test('CSV quoted fields and CRLF parse',()=>assert.deepEqual(M.parseCSV('a,b\r\n"one,two","a""b"\r\n'),[['a','b'],['one,two','a"b']]));
+test('malformed quotes rejected',()=>{assert.throws(()=>M.parseCSV('a,b\n"unclosed'));assert.throws(()=>M.parseCSV('a,b\n"x"y,z'));});
+test('extra candidate contact columns rejected',()=>assert.throws(()=>M.importCSV('candidate_id,role,city,experience,expected_salary,available,phone\nC-001,Engineer,Ludhiana,1,20000,true,0000000000','candidates'),/Unexpected columns/));
+test('duplicate ID rejected',()=>{const csv=sample('candidates.csv');assert.throws(()=>M.importCSV(csv+'\nC-001,Engineer,Ludhiana,1,20000,true','candidates'),/unique/);});
+test('long consecutive digits rejected in a candidate ID',()=>assert.throws(()=>M.importCSV('candidate_id,role,city,experience,expected_salary,available\nC-0000000000,Engineer,Ludhiana,1,20000,true','candidates'),/pseudonymous/));
+test('invalid numeric salary rejected',()=>assert.throws(()=>M.importCSV('candidate_id,role,city,experience,expected_salary,available\nC-001,Engineer,Ludhiana,1,-1,true','candidates'),/number/));
+test('invalid salary range rejected',()=>assert.throws(()=>M.importCSV('job_id,role,city,min_experience,salary_min,salary_max\nJ-001,Engineer,Ludhiana,1,30000,20000','jobs'),/salary_min/));
+test('invalid availability rejected',()=>assert.throws(()=>M.importCSV('candidate_id,role,city,experience,expected_salary,available\nC-001,Engineer,Ludhiana,1,20000,maybe','candidates'),/available/));
+test('email in role rejected',()=>assert.throws(()=>M.importCSV('candidate_id,role,city,experience,expected_salary,available\nC-001,invalid@example.test,Ludhiana,1,20000,true','candidates'),/invalid role/));
+test('CSV export escapes quotes and mitigates formula injection',()=>assert.equal(M.toCSV([{a:'a,"b',b:'=1+1'}],['a','b']),`a,b\r\n"a,""b","'=1+1"`));

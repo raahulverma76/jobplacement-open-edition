@@ -1,0 +1,5 @@
+job_id,role,city,min_experience,salary_min,salary_max
+J-001,Accounts Executive,Ludhiana,2,18000,26000
+J-002,Showroom Sales,Ludhiana,1,12000,18000
+J-003,Quality Engineer,Jalandhar,2,20000,30000
+J-004,Data Entry Operator,Ludhiana,0,12000,17000
